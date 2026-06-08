@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="TripNest mobile travel planning app prototype" />
+    <title>TripNest Travel Planner</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="phone-shell">
+      <section class="screen auth-screen active" id="authScreen">
+        <div class="auth-hero">
+          <img src="assets/hero-coast.png" alt="Coastal walking route" />
+          <div class="brand-row">
+            <span class="brand-mark">TN</span>
+            <div>
+              <strong>TripNest</strong>
+              <p>Travel planning</p>
+            </div>
+          </div>
+        </div>
+
+        <form class="auth-panel" id="loginForm">
+          <div class="section-title compact">
+            <p>Welcome</p>
+            <h1>Start planning your trip</h1>
+          </div>
+
+          <label class="field">
+            <span>Phone number</span>
+            <input id="phoneInput" type="tel" inputmode="tel" placeholder="+1 555 013 8842" required />
+          </label>
+
+          <div class="field-with-action">
+            <label class="field">
+              <span>Code</span>
+              <input id="codeInput" type="text" inputmode="numeric" placeholder="123456" required />
+            </label>
+            <button class="secondary-btn" id="sendCodeBtn" type="button">Send</button>
+          </div>
+
+          <button class="primary-btn" type="submit">Continue</button>
+
+          <div class="divider"><span>or</span></div>
+          <div class="social-grid">
+            <button type="button" data-provider="Google">Google</button>
+            <button type="button" data-provider="Apple">Apple</button>
+            <button type="button" data-provider="Facebook">Facebook</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="screen app-screen" id="appScreen">
+        <header class="app-header">
+          <div>
+            <p class="kicker" id="headerKicker">New traveler</p>
+            <h2 id="headerTitle">Where to next?</h2>
+          </div>
+          <button class="profile-button" id="profileShortcut" type="button" aria-label="Open profile">
+            <span id="profileInitial">G</span>
+          </button>
+        </header>
+
+        <nav class="main-tabs" aria-label="Primary navigation">
+          <button class="tab active" type="button" data-view="homeView">Home</button>
+          <button class="tab" type="button" data-view="exploreView">Explore</button>
+          <button class="tab" type="button" data-view="tripsView">Trips</button>
+          <button class="tab" type="button" data-view="mapView">Map</button>
+          <button class="tab" type="button" data-view="profileView">Profile</button>
+          <button class="tab" type="button" data-view="feedbackView">Feedback</button>
+        </nav>
+
+        <div class="view-stack">
+          <section class="view active" id="homeView">
+            <article class="hero-card">
+              <img src="assets/hero-coast.png" alt="Coastal trail destination" />
+              <div class="hero-overlay">
+                <p>Seasonal pick</p>
+                <h3>Mediterranean Coast</h3>
+                <button class="light-btn" type="button" data-open-destination="mallorca">View route</button>
+              </div>
+            </article>
+
+            <div class="section-title">
+              <p id="recommendationReason">Cold-start recommendations</p>
+              <h3>Recommended for you</h3>
+            </div>
+            <div class="horizontal-list" id="recommendationList"></div>
+
+            <div class="section-title">
+              <p>Plan board</p>
+              <h3>Your upcoming trips</h3>
+            </div>
+            <div id="homeTrips"></div>
+          </section>
+
+          <section class="view" id="exploreView">
+            <div class="search-block">
+              <label class="search-field">
+                <span>Search</span>
+                <input id="searchInput" type="search" placeholder="Destination, country, or style" />
+              </label>
+              <div class="chip-row" id="filterChips"></div>
+            </div>
+            <div class="destination-list" id="destinationList"></div>
+          </section>
+
+          <section class="view" id="tripsView">
+            <form class="trip-form" id="tripForm">
+              <div class="section-title compact">
+                <p>Itinerary</p>
+                <h3>Create trip</h3>
+              </div>
+              <label class="field">
+                <span>Trip name</span>
+                <input id="tripName" type="text" placeholder="Summer escape" required />
+              </label>
+              <div class="two-col">
+                <label class="field">
+                  <span>Start</span>
+                  <input id="startDate" type="date" required />
+                </label>
+                <label class="field">
+                  <span>End</span>
+                  <input id="endDate" type="date" required />
+                </label>
+              </div>
+              <label class="field">
+                <span>Destination</span>
+                <select id="tripDestination"></select>
+              </label>
+              <button class="primary-btn" type="submit">Save itinerary</button>
+            </form>
+            <div class="trip-list" id="tripList"></div>
+          </section>
+
+          <section class="view" id="mapView">
+            <div class="map-controls">
+              <label class="field">
+                <span>Destination</span>
+                <select id="mapDestination"></select>
+              </label>
+              <button class="secondary-btn" id="routeToggle" type="button">Route</button>
+            </div>
+            <div class="map-card">
+              <div class="leaflet-map" id="realMap" aria-label="Real interactive map"></div>
+              <div class="map-grid"></div>
+              <div class="route-path" id="routePath"></div>
+              <div id="mapMarkers"></div>
+            </div>
+            <article class="info-panel" id="mapInfo"></article>
+          </section>
+
+          <section class="view" id="profileView">
+            <article class="profile-card">
+              <div class="avatar" id="profileAvatar">G</div>
+              <div>
+                <p class="kicker">Traveler profile</p>
+                <h3 id="profileName">Guest Traveler</h3>
+                <span id="profileLoginType">Phone login</span>
+              </div>
+            </article>
+
+            <form class="preference-panel" id="preferenceForm">
+              <div class="section-title compact">
+                <p>Preferences</p>
+                <h3>Improve recommendations</h3>
+              </div>
+              <div class="preference-grid" id="preferenceGrid"></div>
+              <label class="field">
+                <span>Budget</span>
+                <select id="budgetSelect">
+                  <option value="budget">Budget friendly</option>
+                  <option value="mid">Comfort focused</option>
+                  <option value="premium">Premium experience</option>
+                </select>
+              </label>
+              <button class="primary-btn" type="submit">Save preferences</button>
+            </form>
+          </section>
+
+          <section class="view" id="feedbackView">
+            <form class="feedback-panel" id="feedbackForm">
+              <div class="section-title compact">
+                <p>Evaluation</p>
+                <h3>Share app feedback</h3>
+              </div>
+              <div class="score-grid">
+                <label class="field">
+                  <span>Ease of use</span>
+                  <select id="usabilityScore">
+                    <option value="5">5 Excellent</option>
+                    <option value="4">4 Good</option>
+                    <option value="3">3 Average</option>
+                    <option value="2">2 Poor</option>
+                    <option value="1">1 Bad</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>UI design</span>
+                  <select id="uiScore">
+                    <option value="5">5 Excellent</option>
+                    <option value="4">4 Good</option>
+                    <option value="3">3 Average</option>
+                    <option value="2">2 Poor</option>
+                    <option value="1">1 Bad</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Recommendation</span>
+                  <select id="recommendationScore">
+                    <option value="5">5 Excellent</option>
+                    <option value="4">4 Good</option>
+                    <option value="3">3 Average</option>
+                    <option value="2">2 Poor</option>
+                    <option value="1">1 Bad</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Map experience</span>
+                  <select id="mapScore">
+                    <option value="5">5 Excellent</option>
+                    <option value="4">4 Good</option>
+                    <option value="3">3 Average</option>
+                    <option value="2">2 Poor</option>
+                    <option value="1">1 Bad</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Itinerary</span>
+                  <select id="itineraryScore">
+                    <option value="5">5 Excellent</option>
+                    <option value="4">4 Good</option>
+                    <option value="3">3 Average</option>
+                    <option value="2">2 Poor</option>
+                    <option value="1">1 Bad</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Feedback type</span>
+                  <select id="feedbackCategory">
+                    <option value="positive">Positive</option>
+                    <option value="ui">UI issue</option>
+                    <option value="function">Function issue</option>
+                    <option value="suggestion">Suggestion</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Comment</span>
+                <textarea id="feedbackComment" placeholder="What should be improved?"></textarea>
+              </label>
+              <button class="primary-btn" type="submit">Submit feedback</button>
+            </form>
+            <article class="info-panel" id="feedbackSummary">
+              <h4>Feedback summary</h4>
+              <p>Submit feedback or connect Supabase to view live statistics.</p>
+            </article>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="destinationDialog">
+      <article class="destination-detail" id="destinationDetail"></article>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
